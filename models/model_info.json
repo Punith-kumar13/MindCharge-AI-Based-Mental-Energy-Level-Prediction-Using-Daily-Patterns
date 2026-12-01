@@ -1,0 +1,24 @@
+{
+  "model_path": "models\\stacking_bundle.pkl",
+  "feature_count": 12,
+  "classes": [
+    "HIGH",
+    "LOW",
+    "MEDIUM"
+  ],
+  "dataset": "Confused EEG (wanghaohan/confused-eeg)",
+  "feature_defaults": {
+    "delta": 659751.6071428572,
+    "theta": 162609.5669642857,
+    "alpha": 63347.02232142857,
+    "beta": 46349.96875,
+    "gamma": 21839.616071428572,
+    "alpha_theta_ratio": 0.429640255736493,
+    "beta_theta_ratio": 0.29853028234287315,
+    "attention": 45.83482142857142,
+    "meditation": 51.58928571428571,
+    "sleep_duration": 6.35182883252859,
+    "screen_time": 6.020507246325369,
+    "activity_level": 26.728707746963618
+  }
+}

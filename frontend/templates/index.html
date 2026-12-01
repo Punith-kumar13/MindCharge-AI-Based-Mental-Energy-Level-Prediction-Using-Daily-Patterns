@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mind Charge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">Mind Charge</div>
+        <div class="tag">AI-Based Mental Energy Prediction</div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <h1>Measure Mental Energy From Daily Patterns</h1>
+          <p>
+            Upload EEG signals or enter band-power values, add daily habits, and get a calibrated mental energy
+            prediction in seconds.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-metric">
+            <span class="label">System Status</span>
+            <span class="value" id="system-status">Checking...</span>
+          </div>
+          <div class="hero-metric">
+            <span class="label">Model</span>
+            <span class="value" id="model-name">Stacked Ensemble</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs">
+        <button class="tab-button active" data-tab="predict">Predict</button>
+        <button class="tab-button" data-tab="history">History & Insights</button>
+      </div>
+
+      <main class="grid tab-content active" id="tab-predict">
+        <section class="panel">
+          <h2>Input Console</h2>
+          <form id="predict-form">
+            <div class="toggle">
+              <label>
+                <input type="radio" name="inputMode" value="numeric" checked />
+                Manual Band Powers
+              </label>
+              <label>
+                <input type="radio" name="inputMode" value="file" />
+                Upload EEG CSV
+              </label>
+            </div>
+
+            <div class="input-group" id="file-input" style="display: none;">
+              <label>EEG CSV File</label>
+              <input type="file" name="eeg_file" accept=".csv" />
+              <p class="hint">Upload a CSV with a single numeric column of raw EEG samples.</p>
+            </div>
+
+            <div class="input-grid" id="numeric-inputs">
+              <div class="input-group">
+                <label>Delta Power</label>
+                <input type="number" step="any" name="delta" value="120000" required />
+              </div>
+              <div class="input-group">
+                <label>Theta Power</label>
+                <input type="number" step="any" name="theta" value="80000" required />
+              </div>
+              <div class="input-group">
+                <label>Alpha Power</label>
+                <input type="number" step="any" name="alpha" value="45000" required />
+              </div>
+              <div class="input-group">
+                <label>Beta Power</label>
+                <input type="number" step="any" name="beta" value="32000" required />
+              </div>
+              <div class="input-group">
+                <label>Gamma Power</label>
+                <input type="number" step="any" name="gamma" value="12000" required />
+              </div>
+              <div class="input-group">
+                <label>Attention (0-100)</label>
+                <input type="number" step="any" name="attention" value="55" required />
+              </div>
+              <div class="input-group">
+                <label>Meditation (0-100)</label>
+                <input type="number" step="any" name="meditation" value="48" required />
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div>
+                <label>Sleep Duration (hours)</label>
+                <input type="range" min="4" max="10" value="7" step="0.1" name="sleep_duration" />
+                <span class="slider-value" id="sleep_duration_value">7.0</span>
+              </div>
+              <div>
+                <label>Screen Time (hours)</label>
+                <input type="range" min="1" max="12" value="6" step="0.1" name="screen_time" />
+                <span class="slider-value" id="screen_time_value">6.0</span>
+              </div>
+              <div>
+                <label>Activity Level (0-100)</label>
+                <input type="range" min="0" max="100" value="55" step="1" name="activity_level" />
+                <span class="slider-value" id="activity_level_value">55</span>
+              </div>
+            </div>
+
+            <button type="submit" class="primary">Predict Mental Energy</button>
+          </form>
+        </section>
+
+        <section class="panel results">
+          <h2>Prediction Output</h2>
+          <div class="result-card">
+            <div class="result-label">Predicted Energy Level</div>
+            <div class="result-value" id="prediction">--</div>
+            <div class="result-meta">
+              Confidence: <span id="confidence">--</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <canvas id="probChart" height="220"></canvas>
+          </div>
+          <div class="insights">
+            <div>
+              <span>Alpha/Theta</span>
+              <strong id="ratio-alpha">--</strong>
+            </div>
+            <div>
+              <span>Beta/Theta</span>
+              <strong id="ratio-beta">--</strong>
+            </div>
+            <div>
+              <span>Last Run</span>
+              <strong id="last-run">--</strong>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <main class="grid tab-content" id="tab-history">
+        <section class="panel">
+          <h2>History Timeline</h2>
+          <div class="chart-card">
+            <canvas id="historyChart" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <canvas id="distributionChart" height="220"></canvas>
+          </div>
+        </section>
+        <section class="panel results">
+          <h2>Insights</h2>
+          <div class="result-card">
+            <div class="result-label">Most Common Level</div>
+            <div class="result-value" id="common-level">--</div>
+            <div class="result-meta">
+              Average Confidence: <span id="avg-confidence">--</span>
+            </div>
+          </div>
+          <div class="insights">
+            <div>
+              <span>Total Predictions</span>
+              <strong id="total-predictions">--</strong>
+            </div>
+            <div>
+              <span>Last 7 Trend</span>
+              <strong id="last-trend">--</strong>
+            </div>
+            <div>
+              <span>Latest Timestamp</span>
+              <strong id="latest-time">--</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="history-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Prediction</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
